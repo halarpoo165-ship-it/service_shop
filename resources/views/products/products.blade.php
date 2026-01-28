@@ -235,9 +235,11 @@
     <div id="deleteModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
         <div class="bg-white rounded-lg shadow-2xl max-w-sm w-full mx-4">
             <div class="p-6">
-                <i class="fas fa-exclamation-triangle text-red-500 text-4xl block mb-4"></i>
-                <h3 class="text-xl font-bold text-gray-800 mb-2">Confirm Delete</h3>
-                <p class="text-gray-600 mb-6">Are you sure you want to delete this product? This action cannot be undone.</p>
+                <div class="text-center mb-4">
+                    <i class="fas fa-exclamation-triangle text-red-500 text-5xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2 text-center">Confirm Delete</h3>
+                <p class="text-gray-600 mb-6 text-center">Are you sure you want to delete this product? This action cannot be undone.</p>
                 <div class="flex gap-3">
                     <button onclick="closeDeleteModal()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-lg transition">
                         Cancel
@@ -272,6 +274,10 @@
                     const categorySelect = document.getElementById('productCategory');
                     const filterSelect = document.getElementById('filterCategory');
                     
+                    // Clear existing options except the first one
+                    categorySelect.innerHTML = '<option value="">Select a category</option>';
+                    filterSelect.innerHTML = '<option value="">All Categories</option>';
+                    
                     result.data.forEach(category => {
                         const option = document.createElement('option');
                         option.value = category.id;
@@ -298,6 +304,10 @@
                 if (result.success) {
                     const brandSelect = document.getElementById('productBrand');
                     const filterSelect = document.getElementById('filterBrand');
+                    
+                    // Clear existing options except the first one
+                    brandSelect.innerHTML = '<option value="">Select a brand</option>';
+                    filterSelect.innerHTML = '<option value="">All Brands</option>';
                     
                     result.data.forEach(brand => {
                         const option = document.createElement('option');
@@ -386,9 +396,6 @@
                     showAlert(result.message, 'success');
                     document.getElementById('categoryForm').reset();
                     loadCategoryList();
-                    // Reload categories in dropdowns
-                    document.getElementById('productCategory').innerHTML = '<option value="">Select a category</option>';
-                    document.getElementById('filterCategory').innerHTML = '<option value="">All Categories</option>';
                     loadCategories();
                 } else {
                     showAlert(result.message || 'Error adding category', 'error');
@@ -419,9 +426,6 @@
                 if (result.success) {
                     showAlert(result.message, 'success');
                     loadCategoryList();
-                    // Reload categories in dropdowns
-                    document.getElementById('productCategory').innerHTML = '<option value="">Select a category</option>';
-                    document.getElementById('filterCategory').innerHTML = '<option value="">All Categories</option>';
                     loadCategories();
                 } else {
                     showAlert(result.message || 'Error deleting category', 'error');
@@ -502,9 +506,6 @@
                     showAlert(result.message, 'success');
                     document.getElementById('brandForm').reset();
                     loadBrandList();
-                    // Reload brands in dropdowns
-                    document.getElementById('productBrand').innerHTML = '<option value="">Select a brand</option>';
-                    document.getElementById('filterBrand').innerHTML = '<option value="">All Brands</option>';
                     loadBrands();
                 } else {
                     showAlert(result.message || 'Error adding brand', 'error');
@@ -535,9 +536,6 @@
                 if (result.success) {
                     showAlert(result.message, 'success');
                     loadBrandList();
-                    // Reload brands in dropdowns
-                    document.getElementById('productBrand').innerHTML = '<option value="">Select a brand</option>';
-                    document.getElementById('filterBrand').innerHTML = '<option value="">All Brands</option>';
                     loadBrands();
                 } else {
                     showAlert(result.message || 'Error deleting brand', 'error');
@@ -547,6 +545,8 @@
                 showAlert('Error deleting brand', 'error');
             }
         }
+
+        // Load products
         async function loadProducts() {
             try {
                 const response = await fetch('/api/products');
@@ -579,7 +579,11 @@
 
                 if (result.success) {
                     displayProducts(result.data);
-                    document.getElementById('emptyState').classList.add('hidden');
+                    if (result.data.length === 0) {
+                        document.getElementById('emptyState').classList.remove('hidden');
+                    } else {
+                        document.getElementById('emptyState').classList.add('hidden');
+                    }
                 } else {
                     document.getElementById('productsTableBody').innerHTML = '';
                     document.getElementById('emptyState').classList.remove('hidden');
@@ -593,7 +597,16 @@
         // Display products in table
         function displayProducts(products) {
             const tableBody = document.getElementById('productsTableBody');
+            const emptyState = document.getElementById('emptyState');
+            
             tableBody.innerHTML = '';
+
+            if (products.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
 
             products.forEach(product => {
                 const row = document.createElement('tr');
@@ -617,7 +630,7 @@
                             <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
                                 <i class="fas fa-box text-blue-600"></i>
                             </div>
-                            <span class="text-gray-800">${product.name}</span>
+                            <span class="text-gray-800 font-medium">${product.name}</span>
                         </div>
                     </td>
                     <td class="px-6 py-4">
@@ -633,12 +646,12 @@
                         <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-semibold">${product.stock}</span>
                     </td>
                     <td class="px-6 py-4">
-                        <div class="flex justify-center gap-3">
-                            <button onclick="openEditModal(${product.id})" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition text-sm font-medium">
-                                <i class="fas fa-edit mr-1"></i>Edit
+                        <div class="flex justify-center gap-2">
+                            <button onclick="openEditModal(${product.id})" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded-lg transition text-sm font-medium">
+                                <i class="fas fa-edit"></i>
                             </button>
-                            <button onclick="deleteProduct(${product.id})" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition text-sm font-medium">
-                                <i class="fas fa-trash mr-1"></i>Delete
+                            <button onclick="openDeleteModal(${product.id})" class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg transition text-sm font-medium">
+                                <i class="fas fa-trash"></i>
                             </button>
                         </div>
                     </td>
@@ -677,7 +690,7 @@
                     
                     // Show existing image if available
                     if (product.image) {
-                        document.getElementById('previewImg').src = '/' + product.image;
+                        document.getElementById('previewImg').src = '/storage/' + product.image;
                         document.getElementById('imagePreview').classList.remove('hidden');
                     } else {
                         document.getElementById('imagePreview').classList.add('hidden');
@@ -711,6 +724,7 @@
         function closeAddModal() {
             document.getElementById('productModal').classList.add('hidden');
             document.getElementById('productForm').reset();
+            document.getElementById('imagePreview').classList.add('hidden');
             editingProductId = null;
         }
 
@@ -721,7 +735,7 @@
             const formData = new FormData();
             formData.append('name', document.getElementById('productName').value);
             formData.append('category_id', document.getElementById('productCategory').value);
-            formData.append('brand_id', document.getElementById('productBrand').value);
+            formData.append('brand_id', document.getElementById('productBrand').value || '');
             formData.append('description', document.getElementById('productDescription').value);
             formData.append('buyingprice', document.getElementById('productBuyingPrice').value);
             formData.append('sellingprice', document.getElementById('productPrice').value);
@@ -771,8 +785,8 @@
             }
         }
 
-        // Delete product
-        function deleteProduct(id) {
+        // Open delete modal - FIXED FUNCTION NAME
+        function openDeleteModal(id) {
             deleteProductId = id;
             document.getElementById('deleteModal').classList.remove('hidden');
         }
@@ -785,6 +799,11 @@
 
         // Confirm delete
         async function confirmDelete() {
+            if (!deleteProductId) {
+                showAlert('No product selected for deletion', 'error');
+                return;
+            }
+
             try {
                 const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
                 
@@ -818,24 +837,25 @@
             const alertIcon = type === 'success' ? 'fas fa-check-circle' : 'fas fa-exclamation-circle';
 
             const alertHTML = `
-                <div class="mb-4 p-4 rounded-lg ${alertClass} flex items-center">
+                <div class="mb-4 p-4 rounded-lg ${alertClass} flex items-center alert-message">
                     <i class="${alertIcon} mr-3"></i>
                     <span>${message}</span>
-                    <button onclick="this.parentElement.remove()" class="ml-auto text-xl">&times;</button>
+                    <button onclick="this.parentElement.remove()" class="ml-auto text-xl hover:opacity-70">&times;</button>
                 </div>
             `;
 
             alertContainer.insertAdjacentHTML('beforeend', alertHTML);
-            console.log(`[${type.toUpperCase()}] ${message}`);
 
             // Auto-remove alert after 4 seconds
             setTimeout(() => {
-                const alert = alertContainer.querySelector('.p-4');
-                if (alert) alert.remove();
+                const alerts = alertContainer.querySelectorAll('.alert-message');
+                if (alerts.length > 0) {
+                    alerts[0].remove();
+                }
             }, 4000);
         }
 
-        // Close modal when clicking outside
+        // Close modals when clicking outside
         document.getElementById('productModal').addEventListener('click', function(e) {
             if (e.target === this) {
                 closeAddModal();
@@ -845,6 +865,18 @@
         document.getElementById('deleteModal').addEventListener('click', function(e) {
             if (e.target === this) {
                 closeDeleteModal();
+            }
+        });
+
+        document.getElementById('categoryModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeCategoryModal();
+            }
+        });
+
+        document.getElementById('brandModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeBrandModal();
             }
         });
     </script>
